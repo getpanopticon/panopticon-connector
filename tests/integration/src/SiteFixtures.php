@@ -130,6 +130,28 @@ final class SiteFixtures
 		return (int) self::db()->insert_id;
 	}
 
+	/**
+	 * Drop the `security` column of `#__updates`, emulating Joomla! versions before 5.4.9 / 6.2. Disposable sites only.
+	 */
+	public static function dropUpdatesSecurityColumn(): void
+	{
+		if (self::updatesHasSecurityColumn())
+		{
+			self::query('ALTER TABLE #__updates DROP COLUMN security');
+		}
+	}
+
+	/**
+	 * Re-add the `security` column dropped by dropUpdatesSecurityColumn(), exactly as Joomla! defines it.
+	 */
+	public static function restoreUpdatesSecurityColumn(): void
+	{
+		if (!self::updatesHasSecurityColumn())
+		{
+			self::query('ALTER TABLE #__updates ADD COLUMN security TINYINT NULL DEFAULT NULL AFTER extra_query');
+		}
+	}
+
 	public static function deleteUpdates(int $extensionId): void
 	{
 		self::query(sprintf('DELETE FROM #__updates WHERE extension_id = %d', $extensionId));

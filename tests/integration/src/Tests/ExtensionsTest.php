@@ -109,19 +109,20 @@ class ExtensionsTest extends AbstractApiTestCase
 
 	/**
 	 * Without the column the attribute is still present, and null.
+	 *
+	 * On Joomla! versions which have the column we drop it for the duration of the test, then put it back. The test
+	 * site is disposable, and a new PHP process serves each API request, so nothing is cached across requests.
 	 */
 	public function testSecurityLevelIsNullWhenTheColumnIsMissing(): void
 	{
-		if (SiteFixtures::updatesHasSecurityColumn())
-		{
-			$this->markTestSkipped('This Joomla! version has the #__updates.security column.');
-		}
-
-		$eid = SiteFixtures::extensionId('pkg_panopticon');
+		$hadColumn = SiteFixtures::updatesHasSecurityColumn();
+		$eid       = SiteFixtures::extensionId('pkg_panopticon');
 
 		try
 		{
-			SiteFixtures::deleteUpdates($eid);
+			SiteFixtures::dropUpdatesSecurityColumn();
+			$this->assertFalse(SiteFixtures::updatesHasSecurityColumn(), 'Could not drop the security column.');
+
 			SiteFixtures::insertUpdate($eid, null);
 
 			$response = $this->api('GET', 'v1/panopticon/extension/pkg_panopticon');
@@ -133,10 +134,19 @@ class ExtensionsTest extends AbstractApiTestCase
 			$this->assertSame('99.0.0', $attributes['new_version'] ?? null, 'Update row not picked up: ' . $response['raw']);
 			$this->assertArrayHasKey('security', $attributes, 'Missing security attribute: ' . $response['raw']);
 			$this->assertNull($attributes['security']);
+
+			$response = $this->api('GET', 'v1/panopticon/extensions');
+
+			$this->assertJsonApiSuccess($response);
 		}
 		finally
 		{
 			SiteFixtures::deleteUpdates($eid);
+
+			if ($hadColumn)
+			{
+				SiteFixtures::restoreUpdatesSecurityColumn();
+			}
 		}
 	}
 }
