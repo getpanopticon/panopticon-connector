@@ -83,6 +83,68 @@ final class SiteFixtures
 		return $id;
 	}
 
+	/**
+	 * Does `#__updates` have the `security` column (Joomla! 5.4.9+ and 6.2+)?
+	 */
+	public static function updatesHasSecurityColumn(): bool
+	{
+		return (bool) self::query("SHOW COLUMNS FROM #__updates LIKE 'security'")->num_rows;
+	}
+
+	/**
+	 * Insert an `#__updates` row announcing a newer version of the extension.
+	 *
+	 * Any existing update rows of the extension are replaced. The extension's own update site is marked as just checked,
+	 * so Joomla's update check, which runs on every API request, does not purge our row. Call deleteUpdates() after.
+	 *
+	 * @param   int       $extensionId  The extension the update is for
+	 * @param   int|null  $security     The security level; NULL to leave the column NULL (or absent)
+	 *
+	 * @return  int  The update_id
+	 */
+	public static function insertUpdate(int $extensionId, ?int $security): int
+	{
+		$hasColumn = self::updatesHasSecurityColumn();
+		$siteId    = (int) self::value(
+			sprintf('SELECT update_site_id FROM #__update_sites_extensions WHERE extension_id = %d', $extensionId)
+		);
+
+		self::query(sprintf('DELETE FROM #__updates WHERE extension_id = %d', $extensionId));
+		self::query(
+			sprintf('UPDATE #__update_sites SET last_check_timestamp = UNIX_TIMESTAMP() WHERE update_site_id = %d', $siteId)
+		);
+
+		self::query(
+			sprintf(
+				"INSERT INTO #__updates (update_site_id, extension_id, name, description, element, type, folder, "
+				. "client_id, version, data, detailsurl, infourl, extra_query%s) "
+				. "VALUES (%d, %d, 'Disposable update', '', 'pkg_panopticon', 'package', '', 0, '99.0.0', '', "
+				. "'https://updates.example.invalid/details.xml', 'https://updates.example.invalid/', ''%s)",
+				$hasColumn ? ', security' : '',
+				$siteId,
+				$extensionId,
+				$hasColumn ? ', ' . ($security === null ? 'NULL' : (string) $security) : ''
+			)
+		);
+
+		return (int) self::db()->insert_id;
+	}
+
+	public static function deleteUpdates(int $extensionId): void
+	{
+		self::query(sprintf('DELETE FROM #__updates WHERE extension_id = %d', $extensionId));
+	}
+
+	public static function extensionId(string $element): int
+	{
+		return (int) self::value(
+			sprintf(
+				"SELECT extension_id FROM #__extensions WHERE element = '%s'",
+				self::db()->real_escape_string($element)
+			)
+		);
+	}
+
 	public static function updateSite(int $id): ?array
 	{
 		$result = self::query(sprintf('SELECT * FROM #__update_sites WHERE update_site_id = %d', $id));

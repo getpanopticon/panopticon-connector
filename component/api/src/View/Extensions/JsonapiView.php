@@ -38,6 +38,7 @@ class JsonapiView extends BaseJsonApiView
 		"detailsurl",
 		"infourl",
 		"changelogurl",
+		"security",
 		"updatesites",
 		"downloadkey",
 		"naughtyUpdates"
@@ -68,6 +69,7 @@ class JsonapiView extends BaseJsonApiView
 		"detailsurl",
 		"infourl",
 		"changelogurl",
+		"security",
 		"updatesites",
 		"downloadkey",
 	];

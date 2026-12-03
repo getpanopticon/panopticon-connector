@@ -1,5 +1,6 @@
 # Akeeba Panopticon Connector for Joomla 4.x, 5.x, and 6.x version 1.2.2
 
+* ✨ Report the security level of available extension updates (Joomla! 5.4.9 and later) [gh-1120 in Panopticon]
 
 # Akeeba Panopticon Connector for Joomla 4.x, 5.x, and 6.x version 1.2.1
 
