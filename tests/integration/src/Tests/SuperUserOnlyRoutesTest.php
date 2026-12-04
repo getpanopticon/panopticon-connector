@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Tests\Integration\Tests;
 use Akeeba\Panopticon\Tests\Integration\AbstractApiTestCase;
 use Akeeba\Panopticon\Tests\Integration\RouteCatalogue;
 use Akeeba\Panopticon\Tests\Integration\SiteFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * EVERY route of the connector requires a Super User.
@@ -61,9 +62,8 @@ class SuperUserOnlyRoutesTest extends AbstractApiTestCase
 
 	/**
 	 * Without this, the 403 responses below could be authentication failures in disguise.
-	 *
-	 * @dataProvider personaProvider
 	 */
+	#[DataProvider('personaProvider')]
 	public function testTheNonSuperUsersCanUseTheApiApplication(string $persona): void
 	{
 		$this->assertStatus(
@@ -71,7 +71,7 @@ class SuperUserOnlyRoutesTest extends AbstractApiTestCase
 		);
 	}
 
-	/** @dataProvider routeProvider */
+	#[DataProvider('routeProvider')]
 	public function testRouteRefusesAnAdministratorWhoIsNotASuperUser(string $method, string $path): void
 	{
 		$this->assertStatus(
@@ -79,7 +79,7 @@ class SuperUserOnlyRoutesTest extends AbstractApiTestCase
 		);
 	}
 
-	/** @dataProvider routeProvider */
+	#[DataProvider('routeProvider')]
 	public function testRouteRefusesAUserWithOnlyApiAccess(string $method, string $path): void
 	{
 		$this->assertStatus(
@@ -87,7 +87,7 @@ class SuperUserOnlyRoutesTest extends AbstractApiTestCase
 		);
 	}
 
-	/** @dataProvider routeProvider */
+	#[DataProvider('routeProvider')]
 	public function testRouteRefusesAnonymousRequests(string $method, string $path): void
 	{
 		$this->assertStatus(401, $this->api($method, $path, null, null));
@@ -104,7 +104,7 @@ class SuperUserOnlyRoutesTest extends AbstractApiTestCase
 		];
 	}
 
-	/** @dataProvider readOnlyRouteProvider */
+	#[DataProvider('readOnlyRouteProvider')]
 	public function testSuperUserIsServed(string $path): void
 	{
 		$this->assertJsonApiSuccess($this->api('GET', $path));
