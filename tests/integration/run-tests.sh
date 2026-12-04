@@ -249,7 +249,9 @@ TOKEN=""
 provision_token() {
 	log "Provisioning a Joomla API token for ${ADMIN_USER}"
 	local out
-	out="$(DC exec -T web php cli/joomla.php panopticon:token:get -u "${ADMIN_USER}" --no-ansi -q)" \
+	# PHP notices go to stderr here, not stdout: on a PHP newer than the Joomla version supports, the deprecation
+	# notices printed after the token used to become the "token", and every API request was refused as Forbidden.
+	out="$(DC exec -T web php -d display_errors=stderr cli/joomla.php panopticon:token:get -u "${ADMIN_USER}" --no-ansi -q)" \
 		|| die "Token generation failed."
 
 	# The command prints a couple of info lines even in quiet mode; the LAST
@@ -257,6 +259,9 @@ provision_token() {
 	TOKEN="$(printf '%s\n' "${out}" | tr -d '\r' | awk 'NF { line = $0 } END { print line }')"
 
 	[ -n "${TOKEN}" ] || die "Could not extract a non-empty API token from panopticon:token:get output."
+	# A Joomla API token is plain base64. Anything else is stray output, which would make every test fail as Forbidden.
+	[[ "${TOKEN}" =~ ^[A-Za-z0-9+/]+=*$ ]] \
+		|| die "panopticon:token:get printed something other than a token last: ${TOKEN:0:200}"
 	ok "Token acquired"
 }
 
