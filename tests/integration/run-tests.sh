@@ -15,15 +15,17 @@
 #   tests/integration/run-tests.sh                 # every Joomla:PHP pair in JOOMLA_MATRIX
 #   tests/integration/run-tests.sh 5.4              # only Joomla 5.4 (with the PHP paired to it)
 #   tests/integration/run-tests.sh 5.4 6            # Joomla 5.4 and 6
+#   tests/integration/run-tests.sh 4.4              # Joomla 4.4, from docker/matrix.env
 #   tests/integration/run-tests.sh 5.4 --keep       # leave the stack running
 #   tests/integration/run-tests.sh 5.4 -- --filter=SmokeTest  (integration suite only)
 #   tests/integration/run-tests.sh --down           # take down a stack left up by --keep
 #   tests/integration/run-tests.sh --host=local     # run on this machine, or --host=HOST
 #   tests/integration/run-tests.sh --down --slot=N  # which stack, on a remote host
 #
-# JOOMLA_MATRIX is committed, not configured: see ../../../buildfiles/docker/e2e/matrix. Arguments
-# before a bare `--` that look like a Joomla version (5.4, 6, ...) select which of its entries to run;
-# one which isn't an entry runs on the matrix's default PHP_VERSION. `--keep` leaves the Docker
+# JOOMLA_MATRIX is committed, not configured: see ../../../buildfiles/docker/e2e/matrix, extended by
+# docker/matrix.env (Joomla 4.4). Arguments before a bare `--` that look like a Joomla version (4.4, 5.4,
+# 6, ...) select which of its entries to run; one which isn't an entry (e.g. a bare 4) runs on the
+# matrix's default PHP_VERSION, which an old Joomla may not support. `--keep` leaves the Docker
 # stack running after the run instead of tearing it down. Anything after `--` (or any other
 # unrecognised argument) is passed through to PHPUnit.
 set -eu
@@ -247,7 +249,9 @@ TOKEN=""
 provision_token() {
 	log "Provisioning a Joomla API token for ${ADMIN_USER}"
 	local out
-	out="$(DC exec -T web php cli/joomla.php panopticon:token:get -u "${ADMIN_USER}" --no-ansi -q)" \
+	# PHP notices go to stderr here, not stdout: on a PHP newer than the Joomla version supports, the deprecation
+	# notices printed after the token used to become the "token", and every API request was refused as Forbidden.
+	out="$(DC exec -T web php -d display_errors=stderr cli/joomla.php panopticon:token:get -u "${ADMIN_USER}" --no-ansi -q)" \
 		|| die "Token generation failed."
 
 	# The command prints a couple of info lines even in quiet mode; the LAST
@@ -255,6 +259,9 @@ provision_token() {
 	TOKEN="$(printf '%s\n' "${out}" | tr -d '\r' | awk 'NF { line = $0 } END { print line }')"
 
 	[ -n "${TOKEN}" ] || die "Could not extract a non-empty API token from panopticon:token:get output."
+	# A Joomla API token is plain base64. Anything else is stray output, which would make every test fail as Forbidden.
+	[[ "${TOKEN}" =~ ^[A-Za-z0-9+/]+=*$ ]] \
+		|| die "panopticon:token:get printed something other than a token last: ${TOKEN:0:200}"
 	ok "Token acquired"
 }
 

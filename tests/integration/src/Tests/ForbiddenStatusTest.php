@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Tests\Integration\Tests;
 
 use Akeeba\Panopticon\Tests\Integration\AbstractApiTestCase;
 use Akeeba\Panopticon\Tests\Integration\SiteFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A refused request must be reported as 403 Forbidden, not as a server error.
@@ -28,7 +29,7 @@ class ForbiddenStatusTest extends AbstractApiTestCase
 		];
 	}
 
-	/** @dataProvider adminToolsProvider */
+	#[DataProvider('adminToolsProvider')]
 	public function testRefusedAdminToolsRequestIsForbidden(string $path): void
 	{
 		$response = $this->api(

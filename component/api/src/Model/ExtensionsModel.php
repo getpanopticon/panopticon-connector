@@ -9,6 +9,7 @@ namespace Akeeba\Component\Panopticon\Api\Model;
 
 defined('_JEXEC') || die;
 
+use Akeeba\Component\Panopticon\Api\Library\SecurityLevel;
 use Exception;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -27,6 +28,14 @@ use Throwable;
 class ExtensionsModel extends ListModel
 {
 	use ElementToExtensionIdTrait;
+
+	/**
+	 * Does `#__updates` have a `security` column? NULL until checked. The column exists on Joomla! 5.4.9+ and 6.2+.
+	 *
+	 * @var   bool|null
+	 * @since 1.2.2
+	 */
+	private ?bool $hasSecurityColumn = null;
 
 	public function __construct($config = [], ?MVCFactoryInterface $factory = null)
 	{
@@ -116,7 +125,10 @@ class ExtensionsModel extends ListModel
 		$updateRelevantEIDs = empty($updateRelevantEIDs) ? [-1] : $updateRelevantEIDs;
 
 		$db    = method_exists($this, 'getDatabase') ? $this->getDatabase() : $this->getDbo();
-		$query = $db->getQuery(true)
+		$securityColumn = $this->hasSecurityColumn($db)
+			? $db->quoteName('u.security', 'security')
+			: 'NULL AS ' . $db->quoteName('security');
+		$query          = $db->getQuery(true)
 			->select(
 				[
 					$db->quoteName('e.extension_id', 'id'),
@@ -125,6 +137,7 @@ class ExtensionsModel extends ListModel
 					$db->quoteName('u.detailsurl'),
 					$db->quoteName('u.infourl'),
 					$db->quoteName('u.changelogurl'),
+					$securityColumn,
 				]
 			)
 			->from($db->quoteName('#__extensions', 'e'))
@@ -203,6 +216,9 @@ class ExtensionsModel extends ListModel
 				$item->authorEmail = $manifestCache->authorEmail ?? '';
 				$item->version     = $manifestCache->version ?? '0.0.0';
 				$item->description = $manifestCache->description ?? '';
+
+				// MySQL returns strings; NULL (not a security release) must stay distinct from 0 (level None).
+				$item->security = SecurityLevel::normalise($item->security ?? null);
 
 				return $item;
 			},
@@ -392,6 +408,33 @@ class ExtensionsModel extends ListModel
 		);
 
 		return $items;
+	}
+
+	/**
+	 * Does the `#__updates` table have a `security` column? Checked once per request.
+	 *
+	 * @param   \Joomla\Database\DatabaseInterface  $db  The database driver
+	 *
+	 * @return  bool
+	 * @since   1.2.2
+	 */
+	private function hasSecurityColumn($db): bool
+	{
+		if ($this->hasSecurityColumn === null)
+		{
+			try
+			{
+				$columns = $db->getTableColumns('#__updates', true);
+
+				$this->hasSecurityColumn = is_array($columns) && array_key_exists('security', $columns);
+			}
+			catch (Throwable $e)
+			{
+				$this->hasSecurityColumn = false;
+			}
+		}
+
+		return $this->hasSecurityColumn;
 	}
 
 	protected function _getListCount($query)

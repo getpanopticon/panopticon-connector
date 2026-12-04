@@ -4,59 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "00a16794a1a3eae90bee61bee6f7075d",
-    "packages": [
-        {
-            "name": "z4kn4fein/php-semver",
-            "version": "v1.2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/z4kn4fein/php-semver.git",
-                "reference": "6ca4561055daeaed96e5cf11c081693f75669e52"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/z4kn4fein/php-semver/zipball/6ca4561055daeaed96e5cf11c081693f75669e52",
-                "reference": "6ca4561055daeaed96e5cf11c081693f75669e52",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.1"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^7|^8"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "z4kn4fein\\SemVer\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Peter Csajtai",
-                    "email": "peter.csajtai@outlook.com"
-                }
-            ],
-            "description": "Semantic Versioning library for PHP. It implements the full semantic version 2.0.0 specification and provides ability to parse, compare, and increment semantic versions.",
-            "homepage": "https://github.com/z4kn4fein/php-semver",
-            "keywords": [
-                "Semantic version",
-                "semver",
-                "semver-compare",
-                "semver-parsing"
-            ],
-            "support": {
-                "issues": "https://github.com/z4kn4fein/php-semver/issues",
-                "source": "https://github.com/z4kn4fein/php-semver/tree/v1.2.0"
-            },
-            "time": "2022-03-21T10:34:32+00:00"
-        }
-    ],
+    "content-hash": "f9fb8c74ab1b60f639f53f6fbe263215",
+    "packages": [],
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "stable",
@@ -75,5 +24,5 @@
     "platform-overrides": {
         "php": "7.2.999"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

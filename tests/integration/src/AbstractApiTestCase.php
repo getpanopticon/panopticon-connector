@@ -109,14 +109,12 @@ abstract class AbstractApiTestCase extends TestCase
 		if ($raw === false)
 		{
 			$error = curl_error($ch);
-			curl_close($ch);
 
 			$this->fail(sprintf('cURL request %s %s failed: %s', $method, $url, $error));
 		}
 
 		$status     = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		$headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-		curl_close($ch);
 
 		$rawHeaders = substr((string) $raw, 0, $headerSize);
 		$rawBody    = substr((string) $raw, $headerSize);

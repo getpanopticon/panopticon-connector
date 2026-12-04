@@ -8,6 +8,7 @@
 namespace Akeeba\Panopticon\Tests\Integration\Tests;
 
 use Akeeba\Panopticon\Tests\Integration\AbstractApiTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Verifies that guarded endpoints reject unauthenticated / garbage-token
@@ -25,9 +26,7 @@ class AuthorizationTest extends AbstractApiTestCase
 		];
 	}
 
-	/**
-	 * @dataProvider guardedEndpointProvider
-	 */
+	#[DataProvider('guardedEndpointProvider')]
 	public function testGuardedEndpointRejectsRequestsWithNoToken(string $method, string $path): void
 	{
 		$response = $this->api($method, $path, null, null);
@@ -39,9 +38,7 @@ class AuthorizationTest extends AbstractApiTestCase
 		);
 	}
 
-	/**
-	 * @dataProvider guardedEndpointProvider
-	 */
+	#[DataProvider('guardedEndpointProvider')]
 	public function testGuardedEndpointRejectsAGarbageToken(string $method, string $path): void
 	{
 		$response = $this->api($method, $path, null, 'this-is-not-a-valid-token');
