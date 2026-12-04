@@ -15,15 +15,17 @@
 #   tests/integration/run-tests.sh                 # every Joomla:PHP pair in JOOMLA_MATRIX
 #   tests/integration/run-tests.sh 5.4              # only Joomla 5.4 (with the PHP paired to it)
 #   tests/integration/run-tests.sh 5.4 6            # Joomla 5.4 and 6
+#   tests/integration/run-tests.sh 4.4              # Joomla 4.4, from docker/matrix.env
 #   tests/integration/run-tests.sh 5.4 --keep       # leave the stack running
 #   tests/integration/run-tests.sh 5.4 -- --filter=SmokeTest  (integration suite only)
 #   tests/integration/run-tests.sh --down           # take down a stack left up by --keep
 #   tests/integration/run-tests.sh --host=local     # run on this machine, or --host=HOST
 #   tests/integration/run-tests.sh --down --slot=N  # which stack, on a remote host
 #
-# JOOMLA_MATRIX is committed, not configured: see ../../../buildfiles/docker/e2e/matrix. Arguments
-# before a bare `--` that look like a Joomla version (5.4, 6, ...) select which of its entries to run;
-# one which isn't an entry runs on the matrix's default PHP_VERSION. `--keep` leaves the Docker
+# JOOMLA_MATRIX is committed, not configured: see ../../../buildfiles/docker/e2e/matrix, extended by
+# docker/matrix.env (Joomla 4.4). Arguments before a bare `--` that look like a Joomla version (4.4, 5.4,
+# 6, ...) select which of its entries to run; one which isn't an entry (e.g. a bare 4) runs on the
+# matrix's default PHP_VERSION, which an old Joomla may not support. `--keep` leaves the Docker
 # stack running after the run instead of tearing it down. Anything after `--` (or any other
 # unrecognised argument) is passed through to PHPUnit.
 set -eu

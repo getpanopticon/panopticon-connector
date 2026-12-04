@@ -5,7 +5,7 @@ This repository has two independent PHPUnit test suites.
 | Suite | Config | What it does | Needs |
 |-------|--------|--------------|-------|
 | **Unit** | `phpunit.xml` | Fast, pure-logic tests. No Joomla, no database, no network. | A PHPUnit 10/11 binary; `component/backend/vendor/` (run `composer install`). |
-| **Integration** | `phpunit-integration.xml` | Drives the real REST API over HTTP against a freshly-installed Joomla on a Dockerised LAMP stack, for the latest Joomla 4, 5 and 6. | Docker, `phing`, the sibling `../buildfiles` repo with its Composer dependencies installed, and `unzip`. |
+| **Integration** | `phpunit-integration.xml` | Drives the real REST API over HTTP against a freshly-installed Joomla on a Dockerised LAMP stack, for every Joomla:PHP pair in the matrix (Joomla 4.4, 5.4 and 6). | Docker, `phing`, the sibling `../buildfiles` repo with its Composer dependencies installed, and `unzip`. |
 
 > **No PHPUnit in `composer.json` — by design.** This project redirects Composer's `vendor-dir` to the *shipped* `component/backend/vendor`, so a `require-dev` would leak PHPUnit into the release package. The unit suite uses whatever PHPUnit 10/11 you have on your `PATH` (or a downloaded `phpunit-11.phar`); the integration suite uses a PHPUnit phar baked into its Docker image.
 
@@ -35,10 +35,15 @@ Orchestrated by `tests/integration/run-tests.sh`, which:
 5. Runs the PHPUnit integration suite inside the `web` container against `http://web/api/index.php`.
 
 ```bash
-tests/integration/run-tests.sh            # all available majors (4, 5, 6)
-tests/integration/run-tests.sh 5          # a single major
-tests/integration/run-tests.sh 4 5 --keep # keep the stack up afterwards
+tests/integration/run-tests.sh                # every Joomla:PHP pair in the matrix
+tests/integration/run-tests.sh 5.4            # one matrix entry, on the PHP paired with it
+tests/integration/run-tests.sh 4.4 6 --keep   # keep the stack up afterwards
 ```
+
+The Joomla:PHP pairs come from the shared `../buildfiles/docker/e2e/matrix` (Joomla 5.4 and 6), plus Joomla 4.4 from
+this repository's `tests/integration/docker/matrix.env`, because the connector still supports Joomla 4. Name versions
+exactly as the matrix does (`4.4`, not `4`): a version which isn't a matrix entry runs on the newest PHP, which an old
+Joomla may not support.
 
 A major with no stable release yet (e.g. Joomla 6 before GA) is **skipped with a loud log line**, not silently dropped.
 
