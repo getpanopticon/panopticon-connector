@@ -10,7 +10,6 @@ namespace Akeeba\Panopticon\Tests\Unit\Library;
 use Akeeba\Component\Panopticon\Api\Library\VersionStability;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use z4kn4fein\SemVer\VersionFormatException;
 
 class VersionStabilityTest extends TestCase
 {
@@ -47,16 +46,15 @@ class VersionStabilityTest extends TestCase
 	#[DataProvider('malformedVersionProvider')]
 	public function testDetectStabilityThrowsOnMalformedVersionString(string $version): void
 	{
-		// z4kn4fein\SemVer\Version::parse() throws on malformed input, and detectStability() does not
-		// catch it — this is existing (pre-refactor) behaviour, preserved verbatim.
-		$this->expectException(VersionFormatException::class);
+		// Malformed input throws, and detectStability() does not catch it; its callers never pass one.
+		$this->expectException(\InvalidArgumentException::class);
 
 		VersionStability::detectStability($version);
 	}
 
 	public function testDetectStabilityThrowsOnEmptyVersionString(): void
 	{
-		$this->expectException(VersionFormatException::class);
+		$this->expectException(\InvalidArgumentException::class);
 
 		VersionStability::detectStability('');
 	}

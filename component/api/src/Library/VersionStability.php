@@ -19,17 +19,35 @@ defined('_JEXEC') || die;
 class VersionStability
 {
 	/**
+	 * The Semantic Versioning 2.0.0 regular expression published at semver.org.
+	 *
+	 * It replaces the z4kn4fein/php-semver library, which only this class used. That library's versions which still
+	 * support PHP 7.2 declare implicitly nullable parameters, so PHP 8.4 and later raise deprecation notices as soon as
+	 * it is loaded; displayed notices corrupt the API's JSON output.
+	 */
+	private const SEMVER_REGEX = '/^(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)'
+	. '(?:-(?P<prerelease>(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?'
+	. '(?:\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/';
+
+	/**
 	 * Detects the stability of a version string, e.g. "1.2.3-beta1" => "beta".
 	 *
 	 * @param   string  $versionString  The version string to parse, e.g. "1.2.3-beta1".
 	 *
 	 * @return  string  One of stable, alpha, beta, rc, dev.
+	 * @throws  \InvalidArgumentException  When the string is not a valid Semantic Versioning 2.0.0 version.
 	 * @since   2.0.0
 	 */
 	public static function detectStability(string $versionString): string
 	{
-		$version = \z4kn4fein\SemVer\Version::parse($versionString, false);
-		$tag     = strtolower($version->getPreRelease() ?: '');
+		$versionString = trim($versionString);
+
+		if ($versionString === '' || !preg_match(self::SEMVER_REGEX, $versionString, $matches))
+		{
+			throw new \InvalidArgumentException(sprintf('Invalid version: %s', $versionString));
+		}
+
+		$tag = strtolower($matches['prerelease'] ?? '');
 
 		if ($tag === '')
 		{

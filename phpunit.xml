@@ -5,6 +5,9 @@
          cacheResult="false"
          colors="true"
          defaultTestSuite="unit"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnWarning="true"
 >
     <testsuites>
         <testsuite name="unit">
@@ -21,7 +24,8 @@
     <!--
         This suite runs pure PHP logic extracted out of Joomla-coupled classes, with no Joomla
         framework, database, or HTTP involved (see tests/unit/bootstrap.php). It is intentionally
-        strict (default PHPUnit 11 behaviour: warnings/notices/deprecations fail the run). The
+        strict: PHP warnings, notices and deprecations fail the run (the failOn* attributes above;
+        PHPUnit 11 does not do this by default). The
         relaxed integration suite lives in phpunit-integration.xml.
     -->
 </phpunit>

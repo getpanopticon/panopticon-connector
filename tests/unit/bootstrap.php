@@ -10,7 +10,7 @@
  *
  * No Joomla framework is loaded here on purpose: these tests exercise pure,
  * behaviour-preserving refactors extracted out of Joomla-coupled classes, so
- * only the vendored Composer dependencies (z4kn4fein/php-semver) are needed.
+ * only the vendored Composer autoloader is needed.
  */
 
 // phpcs:disable PSR1.Files.SideEffects
