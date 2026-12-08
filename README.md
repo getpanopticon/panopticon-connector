@@ -1,5 +1,9 @@
 # Akeeba Panopticon Connector for Joomla! 4, 5, and 6
 
+**THIS PROJECT HAS BEEN DISCONTINUED**
+
+[Akeeba Panopticon](https://github.com/getpanopticon/panopticon) has been discontinued, and so has this connector. It is no longer developed or supported. Its repository is being archived. Emails about it will go unanswered, and tickets will be closed without a reply.
+
 Allows you to connect Joomla 4.x, 5.x, and 6.x sites to [Akeeba Panopticon](https://github.com/getpanopticon/panopticon).
 
 > [!IMPORTANT]
